@@ -20,8 +20,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::resource('books', BookController::class);
-
 Route::middleware('auth')->group(function () {
     Route::resource('books', BookController::class)
         ->except(['destroy']);
