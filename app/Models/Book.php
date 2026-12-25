@@ -11,6 +11,16 @@ class Book extends Model
 
     protected $fillable = ['title', 'author', 'year', 'cover', 'category_id'];
 
+    public function loans()
+    {
+        return $this->hasMany(Loan::class);
+    }
+
+    public function activeLoan()
+    {
+        return $this->hasOne(Loan::class)->whereNull('returned_at');
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class);
