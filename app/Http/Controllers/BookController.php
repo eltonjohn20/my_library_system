@@ -11,16 +11,18 @@ class BookController extends Controller
 {
     public function index(Request $request)
     {
-        $books = Book::with('category')
-            ->when($request->search, function ($query, $search) {
-                $query->where('title', 'like', "%{$search}%")
-                    ->orWhere('author', 'like', "%{$search}%");
-            })
+        $books = Book::with('category', 'activeLoan')
+            ->when($request->search, fn ($query, $search) => $query->where(
+                fn ($q) => $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('author', 'like', "%{$search}%")
+            ))
+            ->when($request->category, fn ($query, $id) => $query->where('category_id', $id))
             ->orderBy('title')
             ->paginate(10)
             ->withQueryString();
+        $categories = Category::orderBy('name')->get();
 
-        return view('books.index', compact('books'));
+        return view('books.index', compact('books', 'categories'));
     }
 
 
@@ -73,6 +75,9 @@ class BookController extends Controller
 
     public function destroy(Book $book)
     {
+        if ($book->activeLoan()->exists()) {
+            return back()->with('error', 'Hindi puwedeng burahin: nakahiram pa.');
+        }
         $book->delete();
         return redirect()->route('books.index')
             ->with('success', 'Book deleted.');
