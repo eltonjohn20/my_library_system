@@ -13,6 +13,10 @@
             <li><strong>Library System</strong></li>
         </ul>
         <ul>
+            @auth
+                <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ route('loans.index') }}">Loans</a></li>
+            @endauth
             <li><a href="{{ route('books.index') }}">Books</a></li>
         </ul>
         @auth
@@ -30,6 +34,9 @@
     <main class="container">
         @if (session('success'))
             <article role="alert" class="alert-success">{{ session('success') }}</article>
+        @endif
+        @if (session('error'))
+            <article role="alert">{{ session('error') }}</article>
         @endif
         @yield('content')
     </main>
